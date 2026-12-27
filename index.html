@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AION 2 arcana optimizer</title>
+<meta name="description" content="Plan your AION 2 arcana: set the skill levels you want and see which cards to get, what to roll and the odds. Works for all nine classes.">
+<meta property="og:title" content="AION 2 arcana optimizer">
+<meta property="og:description" content="See which arcana cards to get and what to roll for the skill levels you want.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b8322f'/%3E%3Cpath d='M9 7h14c0 8-3 11-7 11S9 15 9 7zM16 18v6M11 25h10' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2a0e1a;--deep:#1d0811;--panel:#3b1626;--line:#6a3447;--ink:#fbeee8;--soft:#dcb3b2;--aqua:#62e2d2;--bone:#f8e9df;--dark:#2b1019;--miss:#ff9d8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",Candara,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:20px}p{margin:0;max-width:68ch}
+.band{padding:clamp(24px,3.5vw,48px) max(16px,calc((100% - 1240px)/2),4vw)}.deep{background:var(--deep)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.soft{color:var(--soft)}.top{margin-top:18px}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 12px;max-width:100%}
+button{cursor:pointer}button:hover{border-color:var(--aqua)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.go{background:var(--aqua);color:#06302b;border-color:var(--aqua);font-weight:700}
+label.f{display:grid;gap:3px;font-size:15px;color:var(--soft)}
+input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--aqua);margin:0}label.c{display:flex;gap:9px;align-items:center;min-height:44px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header>.row:first-child{justify-content:space-between}header.band{padding-bottom:0}
+.tabs{overflow-x:auto;display:flex;gap:4px;margin-top:22px;border-bottom:1px solid var(--line)}.tabs a{flex:none;color:var(--soft);text-decoration:none;font:400 20px/1.2 Marcellus,Georgia,serif;padding:12px 18px;border-radius:8px 8px 0 0}.tabs a[aria-current]{background:var(--ink);color:var(--dark)}
+#say{font:400 clamp(21px,2.6vw,28px)/1.25 Marcellus,Georgia,serif;margin-top:20px}#sub{margin-top:4px;color:var(--soft)}
+#opts{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:16px -3px 0}#opts button{flex:none;text-align:left;line-height:1.2}#opts [aria-pressed=true]{background:var(--ink);color:var(--dark);border-color:var(--ink)}#opts small{display:block;font-size:14px}
+#spread,#pcards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:1020px){#spread,#pcards{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){#spread,#pcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.card{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:var(--bone);color:var(--dark);border:0;border-radius:10px;padding:0;overflow:hidden;box-shadow:0 6px 0 #14050b;line-height:1.25}
+.card .hd{background:var(--s);color:#fff;padding:10px 12px 8px;display:grid;justify-items:center;text-align:center;gap:2px}.card svg{width:54px;height:54px}
+.card .hd b{font:400 20px/1.1 Marcellus,Georgia,serif}.card .hd span{font-size:14px}
+.card ul{list-style:none;margin:0;padding:8px 12px;flex:1}.card li{display:flex;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid #e3cbbf;font-size:15px}.card li:last-child{border:0}.card li.no{color:#7d5f62}.card li b{white-space:nowrap}
+.card .ft{padding:7px 12px;font-size:14px;font-weight:700;background:#ecd6c9}.card .ft.roll{background:var(--aqua);color:#06302b}
+.none{border:2px dashed var(--line);border-radius:10px;padding:16px;color:var(--soft);min-height:150px}
+#rspread{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}.rg{background:var(--panel);border-radius:10px;padding:10px 14px;flex:1 1 300px}.rg em{font-style:normal;color:var(--aqua);font-weight:700}
+</style>
+<header class="band">
+ <div class="row"><h1><span id="cn">Brawler</span> arcana optimizer</h1>
+  <div class="row"><select id="cls" aria-label="Class"></select><button id="undo" disabled>Undo</button><button id="io">Import or copy</button></div></div>
+ <p id="savenote" class="soft" style="font-size:15px;margin-top:4px"></p>
+ <div class="row top"><label class="f">First set bonus<select id="req0"></select></label><label class="f">Second set bonus<select id="req1"></select></label></div>
+ <nav class="tabs" aria-label="Views"><a href="#plan" id="t-plan">Cards to get</a><a href="#mine" id="t-mine">Cards I own</a><a href="#pictures" id="t-pictures">Pictures</a></nav>
+</header>
+<style>#hello{margin-top:24px;background:var(--bone);color:var(--dark);border-radius:12px;padding:20px 22px}#hello div{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:14px}#hello button{background:var(--dark);border-color:var(--dark);color:var(--bone);font-weight:700}#hello p{margin-top:6px}</style>
+<div id="v-plan">
+<section class="band" id="hellow" style="padding-block:0" hidden><div id="hello"><h2>Pick your class to start</h2><p>Then set the skill levels you want below, and you’ll see which arcana to get and what to roll. Add the cards and rings you have under “Cards I own” to include them.</p><div id="hcls"></div></div></section>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:10px}.tiles.p{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1100px){.tiles,.tiles.p{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}@media(max-width:460px){.tiles,.tiles.p{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.tile{background:var(--panel);border:2px solid transparent;border-radius:12px;padding:8px 10px 10px;display:grid;gap:6px;align-content:space-between}.tile.on{border-color:var(--aqua)}
+.tile .n{display:flex;justify-content:space-between;align-items:center;gap:4px;line-height:1.15;font-weight:700}.star{background:none;border:0;min-width:36px;padding:0;flex:none;margin-right:-6px}.star svg{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:var(--soft);stroke-width:2}.star[aria-pressed=true] svg{fill:var(--aqua);stroke:var(--aqua)}
+.st{display:grid;grid-template-columns:minmax(36px,44px) minmax(0,1fr) minmax(36px,44px);gap:4px}.st button{padding:0;font-size:22px;line-height:1}.st input{text-align:center;padding:4px 0;font-weight:700;font-size:18px;background:var(--deep);-moz-appearance:textfield}.st input::-webkit-inner-spin-button{display:none}
+.tile small{font-size:14px;color:var(--soft)}.tile small.miss{color:var(--miss)}
+</style>
+<section class="band" style="padding-top:24px"><div class="row" style="justify-content:space-between;align-items:end"><div><h2>Card levels you want</h2><p class="soft">Set how many levels each skill should gain from arcana and rings. Star the ones that matter most.</p></div>
+ <div class="row"><label class="f">Base for all skills<input id="pbase" type="number" min="0" max="20" style="width:130px"></label><button id="pclear" style="align-self:end">Clear all</button></div></div>
+ <p id="psum" class="top"></p><div id="tiles"></div></section>
+<style>
+#ks{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:14px -3px 0}#ks button{flex:none;text-align:left;line-height:1.2}#ks small{display:block;font-size:14px}#ks [aria-pressed=true]{background:var(--ink);color:var(--dark);border-color:var(--ink)}
+#psay{font:400 clamp(21px,2.6vw,28px)/1.25 Marcellus,Georgia,serif;margin-top:10px}
+#pcards .card{cursor:default}#pcards .tag{align-self:stretch;background:#ecd6c9;text-align:center;font-weight:700;font-size:14px;padding:5px}#pcards .new .tag{background:var(--aqua);color:#06302b}
+</style>
+<section class="band deep"><h2>Arcana to get and roll</h2><p id="psay" aria-live="polite">Working out your cards…</p><p id="psub" class="soft"></p>
+ <label class="c" id="ringL"><input type="checkbox" id="pring">Assume two 5-line rings with the skills I need</label>
+ <div id="ks" role="group" aria-label="How many new cards"></div><div id="pcards"></div>
+ <h3 class="top" style="margin-top:28px">What to do</h3><p id="pcost" class="soft"></p><div id="steps"></div></section>
+</div>
+<div id="v-pictures" hidden>
+<style>
+.hd img{display:block;width:100%;height:140px;object-fit:contain}
+#psets{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#psets [aria-pressed=true]{background:var(--ink);color:var(--dark);border-color:var(--ink)}
+#drops{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:16px}@media(max-width:1020px){#drops{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){#drops{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.drop{background:var(--panel);border:2px dashed var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;justify-items:center;align-content:start;text-align:center;cursor:pointer}.drop.sel{border-color:var(--aqua)}.drop.over{border-style:solid;border-color:var(--aqua);background:var(--deep)}.drop.has{border-style:solid}
+.drop .im{height:170px;width:100%;display:grid;place-items:center}.drop .im img{max-width:100%;height:170px;object-fit:contain;border-radius:6px}.drop .im svg{width:72px;height:72px;opacity:.55}.drop small{font-size:14px;color:var(--soft)}
+.up{display:grid;place-items:center;width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;padding:6px;line-height:1.2}.up:hover{border-color:var(--aqua)}.up input{position:absolute;opacity:0;width:1px;height:1px}.up:focus-within{outline:3px solid var(--aqua);outline-offset:2px}.drop button{width:100%}
+</style>
+<section class="band" style="padding-top:24px"><h2>Arcana pictures</h2><p class="soft">Upload a picture for each arcana and your cards will show it. Drop a file on a slot, choose one, or select a slot and paste a screenshot.</p>
+ <div id="psets" role="group" aria-label="Which set these pictures are for"></div><p id="pnote" class="soft top"></p>
+ <div id="drops"></div>
+ <div class="row top"><label class="up" style="width:auto;padding:6px 14px">Add several at once<input type="file" id="many" accept="image/*" multiple></label><span class="soft">Put the slot in each file name, such as chalice.png or bell-primal-vigor.png.</span></div>
+ <p id="pmsg" class="top" role="status"></p></section>
+</div>
+<div id="v-mine" hidden>
+<section class="band" style="padding-top:20px"><p id="say" aria-live="polite">Dealing your cards…</p><p id="sub"></p>
+ <div id="opts" role="group" aria-label="Best setups"></div>
+ <div id="spread"></div><div id="rspread"></div>
+</section>
+<style>
+#rolls,#steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:10px;margin-top:16px}.act{background:var(--panel);border-radius:10px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;align-content:start}
+.act .odds{font:400 24px/1.1 Marcellus,Georgia,serif;color:var(--aqua);text-align:right}.act .odds small{display:block;font:14px "Alegreya Sans",sans-serif;color:var(--soft)}
+.act details{grid-column:1/-1;color:var(--soft)}summary{cursor:pointer;min-height:32px}.act details div{color:var(--ink)}
+</style>
+<section class="band deep"><h2>What to reroll</h2><p id="cost" class="soft"></p><div id="rolls"></div></section>
+<style>
+#skills{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:0 40px}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) 72px 84px 72px;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sk input,.sk select{padding:4px 8px;width:100%}.sk .nm{display:flex;justify-content:space-between;gap:8px;line-height:1.2}.sk .nm span{white-space:nowrap}
+.sk .bar{position:relative;height:10px;background:var(--deep);border-radius:5px;margin-top:6px}.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px}.bar .t{background:var(--aqua)}.bar .r{background:#e58fb0}.bar .b{background:#a8707f}.bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff}
+.miss{color:var(--miss);font-weight:700}.cap{font-size:14px;color:var(--soft);padding:0}
+@media(max-width:560px){.sk{grid-template-columns:repeat(3,minmax(0,1fr))}.sk>:first-child{grid-column:1/-1}.cap>:first-child{display:none}}
+.key i{display:inline-block;width:14px;height:10px;border-radius:3px;margin:0 6px 0 14px}.key i:first-child{margin-left:0}
+</style>
+<section class="band"><div class="row" style="justify-content:space-between;align-items:end"><div><h2>Skill targets</h2><p class="soft">Skill abilities unlock at levels 8, 12, 16 and 20. A higher priority is filled first.</p></div>
+ <div class="row"><label class="f">Base for all skills<input id="baseAll" type="number" min="0" max="20" style="width:130px"></label><button id="clearT" style="align-self:end">Clear targets</button></div></div>
+ <p class="key soft top"><i style="background:#a8707f"></i>Base<i style="background:var(--aqua)"></i>Cards<i style="background:#e58fb0"></i>Rings<i style="background:#fff;width:3px"></i>Target</p>
+ <div id="skills"></div></section>
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px}
+.it{width:100%;text-align:left;display:block;background:var(--panel);border:1px solid transparent;border-radius:10px;padding:10px 14px;margin-top:10px;line-height:1.3}.it .h{display:flex;justify-content:space-between;gap:12px}.it .h b:last-child{white-space:nowrap;flex:none}.it .g{height:8px;border-radius:4px;background:var(--deep);margin:8px 0 4px;overflow:hidden}.it .g i{display:block;height:100%;background:var(--aqua)}.it small{font-size:15px;color:var(--soft)}
+</style>
+<section class="band deep"><div class="two">
+ <div><h2>What to get next</h2><p class="soft">One new item at a time, by missing levels closed.</p><div id="ups"></div></div>
+ <div><h2>What each set bonus costs</h2><p class="soft">Best result for each combination your cards can make. Select one to require it.</p><div id="sets"></div></div></div></section>
+<style>
+#own{display:grid;gap:22px;margin-top:18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin-top:8px}
+.mini{text-align:left;border-left:0;padding:10px 12px;line-height:1.3;display:block}.mini .h{display:flex;justify-content:space-between;gap:8px;align-items:center}.mini i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--s);margin-right:7px}.mini small{font-size:14px;color:var(--soft);display:block}.mini.bad{border-color:var(--miss)}.mini.in{border-color:var(--aqua)}
+.add{border-style:dashed;color:var(--soft)}
+footer{color:var(--soft);font-size:15px}footer pre{white-space:pre-wrap;font-size:13px}footer a{color:var(--aqua)}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(560px,calc(100vw - 24px));max-height:90vh;overflow:auto}dialog::backdrop{background:#0b0206cc}
+dialog .ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px;align-items:center}.lv{display:flex;gap:4px}.lv button{width:44px;padding:0}.lv [aria-pressed=true]{background:var(--aqua);color:#06302b;font-weight:700}
+textarea{width:100%;height:120px;margin-top:10px;font-size:16px}#err{color:var(--miss);min-height:1.5em}
+</style>
+<section class="band"><div class="row" style="justify-content:space-between"><h2>Cards and rings you own</h2><label class="f">Find a skill<input id="find" type="search" placeholder="Rampage"></label></div><div id="own"></div></section>
+</div>
+<footer class="band deep">
+ <p>Only Unique +5 cards are modelled: four different skills, each at level 1 to 4, adding up to 9. A ring line adds 1 level, and a skill can't repeat on one ring. Roll odds follow NCSOFT's <a href="https://probability.plaync.com/aion2/view?probCategoryId=6af3c608db19cde47609a939">official Korean odds page</a>: each level lands evenly on a skill still below 4. Global hasn't published its own table, so treat the try counts as estimates. A level reroll costs 100k kinah and 2 Soul Crystals.</p>
+ <p class="top">Built on <a href="https://github.com/mtkkk/AION2-Arcana-Optimizer">AION2 Arcana Optimizer</a> by mtkです, whose rules, skill lists and allocation method it reuses. Unofficial fan tool, not connected to NCSOFT.</p>
+ <details class="top"><summary>Original licence</summary><pre>MIT License
+
+Copyright (c) 2026 mtkkk and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+</footer>
+<dialog id="dlg"></dialog>
+<script>
+function engine(){
+/* Allocation by min-cost flow is adapted from AION2-Arcana-Optimizer, (c) 2026 mtkkk and contributors, MIT licence (full text at the foot of the page). */
+const SLOTS=['Chalice','Parchment','Compass','Bell','Mirror','Scales'];
+const FLEX=['Punishing Overture','Indomitable Dedication','Protected Soul'],ALL=[...FLEX,'Primal Vigor','Magic Armor'];
+const poolOf=(D,cls,slot)=>{const d=D[cls];return slot==='Chalice'||slot==='Scales'?[...d.Parchment,...d.Compass,...d.Bell,...d.Mirror]:d[slot]};
+const known=c=>c.skills.reduce((a,x)=>a+x.l,0)===9;
+function cardError(D,cls,c){
+ const p=poolOf(D,cls,c.slot),names=c.skills.map(x=>x.n);
+ if(names.length!==4||names.some(n=>!p.includes(n)))return'Pick four skills';
+ if(new Set(names).size<4)return'A skill is listed twice';
+ if(c.skills.some(x=>x.l<1||x.l>4))return'Levels run from 1 to 4';
+ if(!known(c)&&c.mode!=='reroll')return'Enter its levels (they add up to 9) or allow rerolls';
+ return''}
+// every way 5 enhances can land on 4 skills, with its chance (uniform over skills still below 4)
+const LAY=(()=>{let m=new Map([['1,1,1,1',1]]);for(let i=0;i<5;i++){const n=new Map();for(const[k,p]of m){const a=k.split(',').map(Number),o=[0,1,2,3].filter(j=>a[j]<4);
+ for(const j of o){const b=a.slice();b[j]++;const q=b.join();n.set(q,(n.get(q)||0)+p/o.length)}}m=n}return[...m].map(([k,p])=>[k.split(',').map(Number),p])})();
+function prep(D,st){
+ const d=D[st.class],act=[...d.Parchment,...d.Compass],names=[...act,...d.Bell,...d.Mirror],real=names.length;names.push('\u0001a','\u0001b');
+ const idx={};names.forEach((n,i)=>idx[n]=i);
+ const n=names.length,base=[],tgt=[],W=[],F=new Int32Array(n);
+ names.forEach((s,i)=>{const g=(st.goals||{})[s]||{};base[i]=i>=real?0:Math.max(0,Math.min(20,g.base??st.baseAll??14));tgt[i]=i<real&&g.target>0?+g.target:-1;W[i]=tgt[i]>0?Math.max(1,g.weight||1):0});
+ const by=SLOTS.map(()=>[]);let skipped=0;
+ for(const c of st.cards){if(c.hyp||!cardError(D,st.class,c)){const k=known(c);by[SLOTS.indexOf(c.slot)].push({id:c.id,set:c.set,must:!!c.must,re:c.mode==='reroll',k,hyp:c.hyp,sk:c.skills.map(x=>idx[x.n]),lv:k?c.skills.map(x=>x.l):[1,1,1,1]})}else skipped++}
+ const slots=by.map(l=>{const m=l.filter(o=>o.must);if(m.length)l=m;const seen=new Set();
+  l=l.filter(o=>{const k=o.set+'|'+o.sk.map((s,i)=>s+':'+o.lv[i]).sort()+'|'+o.re+o.k;if(seen.has(k))return false;seen.add(k);return true});return l.length?l:[null]});
+ const rings=st.rings.map(r=>{const lock=[],cur={};let U=0;r.lines.forEach(l=>{const s=l.skill?idx[l.skill]:-1;if(l.locked){if(s>=0&&!lock.includes(s))lock.push(s)}else{U++;if(s>=0)cur[s]=1}});return{id:r.id,must:!!r.must,ref:r,lock,cur,U}});
+ let pairs=[];const k=Math.min(2,rings.length),must=rings.map((r,i)=>r.must?i:-1).filter(i=>i>=0).slice(0,2);
+ if(k<2)pairs=[rings.map((_,i)=>i)];else for(let i=0;i<rings.length;i++)for(let j=i+1;j<rings.length;j++)if(must.every(m=>m===i||m===j))pairs.push([i,j]);
+ return{names,real,act:act.length,idx,n,base,tgt,W,F,slots,rings,pairs,skipped,req:(st.req||[]).filter(r=>r&&r.set)}}
+const VT=10000,EPS=1,BIG=1000,MAXE=900,MAXN=52,Q=MAXN+2;
+const eTo=new Int32Array(MAXE),eCap=new Int32Array(MAXE),eCost=new Float64Array(MAXE),eNext=new Int32Array(MAXE),head=new Int32Array(MAXN),dist=new Float64Array(MAXN),inq=new Uint8Array(MAXN),prevE=new Int32Array(MAXN),queue=new Int32Array(Q);
+let ec=0,nn=0;
+function addE(u,v,cap,cost){eTo[ec]=v;eCap[ec]=cap;eCost[ec]=cost;eNext[ec]=head[u];head[u]=ec++;eTo[ec]=u;eCap[ec]=0;eCost[ec]=-cost;eNext[ec]=head[v];head[v]=ec++;return ec-2}
+function mcf(){for(;;){dist.fill(Infinity,0,nn);prevE.fill(-1,0,nn);inq.fill(0,0,nn);let qh=0,qt=0,qs=1;queue[qt++]=0;dist[0]=0;
+ while(qs){const u=queue[qh];qh=(qh+1)%Q;qs--;inq[u]=0;for(let e=head[u];e>=0;e=eNext[e])if(eCap[e]>0){const v=eTo[e],nd=dist[u]+eCost[e];if(nd<dist[v]-1e-9){dist[v]=nd;prevE[v]=e;if(!inq[v]){inq[v]=1;queue[qt]=v;qt=(qt+1)%Q;qs++}}}}
+ if(!(dist[1]<-1e-9))return;let f=1e9;for(let v=1;v!==0;v=eTo[prevE[v]^1])f=Math.min(f,eCap[prevE[v]]);for(let v=1;v!==0;v=eTo[prevE[v]^1]){eCap[prevE[v]]-=f;eCap[prevE[v]^1]+=f}}}
+const fl=e=>e<0?0:eCap[e^1];
+// spend free card points and ring lines on the unmet targets; returns totals, plus the exact layout when want is set
+function alloc(X,cards,rings,want){
+ const F=X.F,n=X.n;for(let i=0;i<n;i++)F[i]=X.base[i];
+ for(const c of cards)for(let k=0;k<4;k++)F[c.sk[k]]+=c.re?1:c.lv[k];
+ for(const r of rings)for(const s of r.lock)F[s]++;
+ nn=2+n+cards.length+rings.length;ec=0;head.fill(-1,0,nn);const ce=[],re=[];
+ cards.forEach((c,i)=>{if(!c.re){ce.push(null);return}const v=2+n+i;addE(0,v,5,0);ce.push(c.sk.map((s,k)=>{const h=c.k?c.lv[k]-1:0;return[h?addE(v,2+s,h,-EPS):-1,3-h?addE(v,2+s,3-h,0):-1]}))});
+ rings.forEach((r,i)=>{if(!r.U){re.push([]);return}const v=2+n+cards.length+i,m=[];addE(0,v,r.U,0);for(let s=0;s<X.act;s++)if(!r.lock.includes(s))m.push([s,addE(v,2+s,1,r.cur[s]?-EPS:0)]);re.push(m)});
+ for(let s=0;s<n;s++){const need=X.tgt[s]-F[s];if(need>0)addE(2+s,1,need,-VT*X.W[s]);addE(2+s,1,BIG,-.001)}
+ mcf();
+ let def=0,moved=0;const tot=new Int32Array(F);
+ cards.forEach((c,i)=>{const es=ce[i];if(es)es.forEach(([a,b],k)=>{const x=fl(a)+fl(b);tot[c.sk[k]]+=x;if(c.k)moved+=Math.max(0,1+x-c.lv[k])})});
+ rings.forEach((r,i)=>re[i].forEach(([s,e])=>{const x=fl(e);if(x){tot[s]++;if(!r.cur[s]&&X.tgt[s]>=0)moved++}}));
+ for(let s=0;s<n;s++)if(X.tgt[s]>tot[s])def+=X.W[s]*(X.tgt[s]-tot[s]);
+ if(!want)return{def,moved};
+ return{def,moved,tot,lv:cards.map((c,i)=>ce[i]?ce[i].map(([a,b])=>1+fl(a)+fl(b)):c.lv.slice()),rs:rings.map((r,i)=>re[i].filter(([,e])=>fl(e)).map(x=>x[0]))}}
+const pick=(X,ch)=>({cards:X.slots.map((l,j)=>l[ch[j]]).filter(Boolean),rings:X.pairs[ch[6]].map(i=>X.rings[i])});
+const setCount=cards=>{const m={};for(const c of cards)m[c.set]=(m[c.set]||0)+1;return m};
+const short=(X,m)=>X.req.reduce((a,r)=>a+Math.max(0,r.pieces-(m[r.set]||0)),0);
+const pattern=m=>Object.entries(m).filter(x=>x[1]>1).map(([s,c])=>[s,c>3?4:2]).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));
+const better=(a,b)=>a.short-b.short||a.def-b.def||a.moved-b.moved;
+function search(X,topN,onP,cap){
+ const size=[...X.slots.map(l=>l.length),X.pairs.length],total=size.reduce((a,b)=>a*b,1),exact=total<=(cap||150000),top=[],pats=new Map();let ev=0;
+ const look=ch=>{const p=pick(X,ch),m=setCount(p.cards),r=alloc(X,p.cards,p.rings);r.short=short(X,m);r.ch=ch.slice();ev++;
+  if(topN>1){const pt=pattern(m),k=pt.join('|');const o=pats.get(k);if(!o||r.def<o.def||r.def===o.def&&r.moved<o.moved)pats.set(k,{pt,def:r.def,moved:r.moved,ch:r.ch})}
+  if(!r.short&&(top.length<topN||better(r,top[top.length-1])<0)){let i=top.length;while(i&&better(r,top[i-1])<0)i--;top.splice(i,0,r);if(top.length>topN)top.pop()}
+  if(onP&&!(ev&2047))onP(exact?ev/total:Math.min(1,ev/60000));return r};
+ if(exact){const ch=size.map(()=>0);for(;;){look(ch);let j=0;while(j<7&&++ch[j]>=size[j])ch[j++]=0;if(j===7)break}}
+ else{const seen=new Map();let sd=7;const rnd=k=>{sd=sd*48271%2147483647;return sd%k},L=c=>{const k=c.join();let r=seen.get(k);if(!r)seen.set(k,r=look(c));return r};
+  for(let rs=0;rs<60&&ev<60000;rs++){let cur=L(size.map(s=>rs?rnd(s):0));for(;;){let b=null;for(let j=0;j<7;j++)for(let o=0;o<size[j];o++)if(o!==cur.ch[j]){const c=cur.ch.slice();c[j]=o;const r=L(c);if(better(r,b||cur)<0)b=r}if(!b)break;cur=b}}}
+ return{top,pats,total,exact,ev}}
+// full detail for one setup: levels, ring lines, and the odds of rolling levels that are just as good
+function detail(X,ch,given){
+ const{cards,rings}=given||pick(X,ch),a=alloc(X,cards,rings,true),lv=a.lv,tot=a.tot;
+ const loss=(s,t)=>X.tgt[s]>t?X.W[s]*(X.tgt[s]-t):0;
+ const chance=(c,i)=>{const cur=c.sk.map((s,k)=>loss(s,tot[s])),lim=cur.reduce((x,y)=>x+y,0),ok=[];let p=0;
+  for(const[L,q]of LAY){let v=0;for(let k=0;k<4;k++)v+=loss(c.sk[k],tot[c.sk[k]]-lv[i][k]+L[k]);if(v<=lim){p+=q;ok.push(L)}}return{p,ok}};
+ const fine=(c,ok)=>c.k&&ok.some(L=>L.join()===c.lv.join());
+ const tries=()=>cards.reduce((s,c,i)=>{if(!c.re)return s;const x=chance(c,i);return s+(fine(c,x.ok)?0:1/x.p)},0);
+ const put=(c,i,L)=>{for(let k=0;k<4;k++)tot[c.sk[k]]+=L[k]-lv[i][k];lv[i]=L.slice()};
+ let bestT=tries();
+ for(let pass=0;pass<3;pass++){let hit=false;cards.forEach((c,i)=>{if(!c.re)return;const old=lv[i].slice();let bl=old;for(const L of chance(c,i).ok){put(c,i,L);const t=tries();if(t<bestT-1e-9){bestT=t;bl=L;hit=true}put(c,i,old)}put(c,i,bl)});if(!hit)break}
+ const outC=cards.map((c,i)=>{const o={id:c.id,hyp:c.hyp,known:c.k,skills:c.sk.map((s,k)=>({n:X.names[s],l:lv[i][k],old:c.k?c.lv[k]:null,want:X.tgt[s]>=0}))};
+  if(c.re){const x=chance(c,i);o.done=!!fine(c,x.ok);if(o.done)put(c,i,c.lv),o.skills.forEach((z,k)=>z.l=c.lv[k]);o.p=x.p;o.ok=x.ok}else o.done=true;return o});
+ let lineCh=0;const outR=rings.map((r,i)=>{const got=a.rs[i],keep=got.filter(s=>r.cur[s]),rest=got.filter(s=>!r.cur[s]&&X.tgt[s]>=0);
+  return{id:r.id,lines:r.ref.lines.map(l=>{const s=l.skill?X.idx[l.skill]:-1;if(l.locked||keep.includes(s)||!rest.length)return{skill:l.skill,locked:!!l.locked};lineCh++;return{skill:X.names[rest.shift()],old:l.skill,changed:true}})}});
+ // unused free lines keep what they had, so recount from the final layout
+ const T=X.base.slice(),cp=T.map(()=>0),rp=T.map(()=>0);outC.forEach(c=>c.skills.forEach(z=>cp[X.idx[z.n]]+=z.l));outR.forEach(r=>{const u=new Set();r.lines.forEach(l=>{if(l.skill&&!u.has(l.skill)){u.add(l.skill);rp[X.idx[l.skill]]++}})});
+ const skills={};let def=0,gap=0;for(let s=0;s<X.real;s++){const t=T[s]+cp[s]+rp[s];skills[X.names[s]]={base:T[s],card:cp[s],ring:rp[s],total:t};def+=loss(s,t);if(X.tgt[s]>t)gap+=X.tgt[s]-t}
+ return{cards:outC,rings:outR,skills,def,gap,lineCh,tries:outC.reduce((s,c)=>s+(c.done?0:1/c.p),0),sets:pattern(setCount(cards)),count:setCount(cards)}}
+function solve(D,st,topN,onP,cap){const X=prep(D,st),r=search(X,topN,onP,cap);
+ const res=r.top.map(t=>detail(X,t.ch)).sort((a,b)=>a.def-b.def||a.lineCh-b.lineCh||a.tries-b.tries);
+ return{res,total:r.total,exact:r.exact,skipped:X.skipped,pats:[...r.pats.values()].sort((a,b)=>a.def-b.def||b.pt.length-a.pt.length).slice(0,10).map(p=>{const d=detail(X,p.ch);return{pt:p.pt,def:d.def,gap:d.gap,tries:d.tries}})}}
+// one card you do not own yet, chosen to close the most missing levels
+function upgrade(D,st,best,slot,n){
+ const names=poolOf(D,st.class,slot),G=st.goals||{},fixed=best.cards.map(c=>st.cards.find(x=>x.id===c.id)).filter(c=>c.slot!==slot);
+ let sets=n===4?FLEX:slot==='Scales'?[]:['Primal Vigor','Magic Armor'];if(!sets.length)return null;
+ const want=(st.req||[]).map(r=>r&&r.set).filter(s=>sets.includes(s));sets=want.length?want:[sets[0]];
+ const T=names.filter(s=>(G[s]||{}).target>0);if(!T.length)return null;
+ const mk=(pk,set)=>({id:'new',hyp:true,slot,set,mode:'reroll',must:true,skills:[...pk,...(pk.length<4?['\u0001a','\u0001b',...names.filter(s=>!pk.includes(s)&&!T.includes(s))]:[])].slice(0,4).map(n=>({n,l:1}))});
+ const quick=pk=>solve1({...st,req:[],cards:[...fixed,mk(pk,sets[0])].map(c=>({...c,must:true})),rings:st.rings.filter(r=>best.rings.some(b=>b.id===r.id))});
+ const solve1=s=>{const X=prep(D,s),r=search(X,1);return r.top[0]?r.top[0].def:1e9};
+ const gap=s=>(G[s].weight||1)*(G[s].target-best.skills[s].total),rest=names.filter(s=>!T.includes(s));
+ const ord=T.slice().sort((a,b)=>gap(b)-gap(a));let pk=ord.slice(0,n);const pad=rest.filter(s=>!pk.includes(s));while(pk.length<n)pk.push(pad.shift());
+ let v=quick(pk);for(let hit=true;hit;){hit=false;for(let i=0;i<n;i++)for(const s of T){if(pk.includes(s))continue;const q=pk.slice();q[i]=s;const w=quick(q);if(w<v){v=w;pk=q;hit=true}}}
+ let out=null;for(const set of sets){const card=mk(pk,set),r=solve(D,{...st,cards:[...st.cards.filter(c=>c.slot!==slot),card]},4,null,20000).res[0];if(r&&(!out||r.def<out.def))out={kind:'card',slot,n,set:want.length?set:null,pick:pk.filter(s=>T.includes(s)),def:r.def,gap:r.gap,tries:r.tries,r}}
+ return out}
+function upgrades(D,st,best){const o=[];for(const s of SLOTS)for(const n of[2,4]){const u=upgrade(D,st,best,s,n);if(u&&u.def<best.def)o.push(u)}
+ const free=k=>({id:'nr'+k,lines:Array.from({length:5},()=>({skill:null,locked:false}))});
+ const add=(rings,label)=>{const r=solve(D,{...st,rings},4,null,20000).res[0];if(r&&r.def<best.def)o.push({kind:'ring',label,def:r.def,gap:r.gap,lines:r.rings.flatMap(x=>x.lines.filter(l=>l.changed).map(l=>l.skill))})};
+ if(st.rings.length<2)add([...st.rings,...[0,1].slice(st.rings.length).map(free)],st.rings.length?'One more 5-line ring':'Two 5-line rings');
+ else if(st.rings.some(r=>r.lines.some(l=>l.locked)))add(st.rings.map(r=>({...r,lines:r.lines.map(l=>({...l,locked:false}))})),'Reroll every line on your rings');
+ return o.sort((a,b)=>a.def-b.def)}
+// ---- planner: the best six cards when up to k of them may be new, for k = 0 to 6 ----
+const comb=(n,k)=>{if(k<0||k>n)return 0;let x=1;for(let i=0;i<k;i++)x=x*(n-i)/(i+1);return x};
+function plan(D,st,onP){
+ const X=prep(D,st),NS=SLOTS.length,pools=SLOTS.map(s=>poolOf(D,st.class,s).map(n=>X.idx[n])),own=X.slots.map(l=>l.filter(Boolean)),lock=own.map(l=>l.some(o=>o.must));
+ let rings=X.pairs[0].map(i=>X.rings[i]);
+ const shortOf=cards=>{if(!X.req.length)return 0;const m=setCount(cards.filter(c=>!c.hyp));let core=0,flex=0;for(const q of X.req){const n=Math.max(0,q.pieces-(m[q.set]||0));if(FLEX.includes(q.set))flex+=n;else core+=n}
+  const s=cards.some(c=>c.hyp&&c.slot===5)?1:0,o=cards.filter(c=>c.hyp).length-s;return Math.max(0,core-o)+Math.max(0,flex-Math.max(0,o-core)-s)};
+ const val=cs=>{const c=cs.filter(Boolean),a=alloc(X,c,rings);return shortOf(c)*1e5+a.def};
+ const mk=(slot,sk)=>({id:'new'+slot,hyp:true,slot,set:null,re:true,k:false,sk,lv:[1,1,1,1]});
+ const fresh=(cs,j)=>{const a=alloc(X,cs.filter((c,i)=>c&&i!==j),rings,true),g=s=>X.tgt[s]>a.tot[s]?X.W[s]*Math.min(4,X.tgt[s]-a.tot[s]):X.tgt[s]>0?-1:-.5;return mk(j,pools[j].slice().sort((x,y)=>g(y)-g(x)).slice(0,4))};
+ const wanted=pools.map(p=>p.filter(s=>X.tgt[s]>X.base[s]));
+ const climb=(cs,isNew)=>{let v=val(cs);for(let go=true,n=0;go&&n<12;n++){go=false;for(let j=0;j<NS;j++){
+   if(!isNew[j]){for(const o of own[j]){if(o===cs[j])continue;const old=cs[j];cs[j]=o;const w=val(cs);if(w<v){v=w;go=true}else cs[j]=old}continue}
+   {const old=cs[j];cs[j]=fresh(cs,j);const w=val(cs);if(w<v){v=w;go=true}else cs[j]=old}
+   for(let i=0;i<4;i++)for(const s of wanted[j]){const c=cs[j];if(c.sk.includes(s))continue;const q=c.sk.slice();q[i]=s;cs[j]=mk(j,q);const w=val(cs);if(w<v){v=w;go=true}else cs[j]=c}
+   if(!v)return 0}}return v};
+ const finish=cs=>{const c=cs.filter(Boolean).map(x=>x.hyp?{...x}:x),pre=detail(X,null,{cards:c,rings});
+  // which skills on a new card are really needed
+  const news=c.filter(x=>x.hyp);news.forEach(x=>{const o=pre.cards.find(y=>y.id===x.id);x.need=o.skills.filter(z=>z.want&&pre.skills[z.n].total-z.l<X.tgt[X.idx[z.n]]).map(z=>z.n)});
+  const m=setCount(c.filter(x=>!x.hyp)),jobs=[];for(const q of X.req)for(let i=(m[q.set]||0);i<q.pieces;i++)jobs.push(q.set);jobs.sort((a,b)=>FLEX.includes(a)-FLEX.includes(b));
+  const free=news.slice().sort((a,b)=>(a.slot===5)-(b.slot===5)||a.need.length-b.need.length||pools[a.slot].length-pools[b.slot].length);
+  for(const s of jobs){const f=FLEX.includes(s),x=f?(free.find(y=>y.slot===5)||free[free.length-1]):free.find(y=>y.slot!==5);if(x){x.set=s;free.splice(free.indexOf(x),1)}}
+  const d=detail(X,null,{cards:c,rings});let kin=0,soul=0,mys=0;
+  d.cards.forEach((o,i)=>{const x=c[i];o.slot=x.hyp?SLOTS[x.slot]:null;if(!o.done){kin+=1e5/o.p;soul+=2/o.p}
+   if(!x.hyp)return;const n=x.need.length,P=pools[x.slot].length;o.set=x.set;o.need=x.need;o.core=!!x.set&&!FLEX.includes(x.set);
+   // chance the skills you can't choose still turn up
+   o.choose=Math.min(n,o.core?2:4);o.hit=n>o.choose?comb(P-n,4-n)/comb(P-2,2):1;
+   if(o.choose>2){kin+=11e6;soul+=70}else if(o.choose){kin+=1e5/o.hit;mys+=5/o.hit}});
+  return{...d,sets:pattern(setCount(c.filter(x=>x.set))),kin,soul,mys,nNew:news.length}};
+ const out=[];let prev=null;
+ {const r=search(X,1);if(r.top[0]){const p=pick(X,r.top[0].ch);rings=p.rings;prev={v:r.top[0].def,cs:X.slots.map((l,j)=>l[r.top[0].ch[j]])};out[0]=finish(prev.cs)}else prev={v:Infinity,cs:X.slots.map(l=>l[0])}}
+ const canNew=[0,1,2,3,4,5].filter(j=>!lock[j]);let done=0;
+ for(let k=1;k<=canNew.length&&prev.v>0;k++){let best=prev.v,ties=[];
+  for(let m=1;m<64;m++){const on=[0,1,2,3,4,5].map(j=>!!(m>>j&1));if(on.filter(Boolean).length!==k||on.some((x,j)=>x&&lock[j]))continue;
+   const cs=prev.cs.slice();on.forEach((x,j)=>{if(x)cs[j]=null;else if(!cs[j]||cs[j].hyp)cs[j]=own[j][0]||null});on.forEach((x,j)=>{if(x)cs[j]=fresh(cs,j)});
+   const v=climb(cs,on);if(v<best){best=v;ties=[cs]}else if(v===best&&ties.length&&ties.length<10)ties.push(cs);if(onP)onP(++done/63)}
+  if(!ties.length)continue;
+  const f=ties.map(cs=>[finish(cs),cs]).sort((a,b)=>a[0].soul+a[0].mys/5-b[0].soul-b[0].mys/5||a[0].kin-b[0].kin)[0];prev={v:best,cs:f[1]};if(best<1e5)out[k]=f[0]}
+ return{plans:out.map((p,k)=>p&&{k,...p}).filter(Boolean)}}
+return{plan,SLOTS,ALL,FLEX,poolOf,known,cardError,solve,upgrades,LAY}
+}
+{
+const D={"Gladiator":{"Parchment":["Keen Strike","Leaping Slam","Overhead Slam","Ankle Slice","Aerial Snare","Ruinous Blow"],"Compass":["Rending Blow","Mocking Blade","Rush Strike","Crushing Wave","Sword Aura Rampage","Defiance"],"Bell":["Survival Stance","Blood Absorption","Attack Preparation","Destructive Impulse","Survival Willpower"],"Mirror":["Protection Armor","Identify Weakness","Impact Hit","Experienced Counterstrike","Murderous Burst"]},"Templar":{"Parchment":["Vicious Strike","Poach","Annihilate","Judgment","Debilitating Smash","Punishment"],"Compass":["Pummel","Shield Smite","Shield Rush","Warding Strike","Flash Rampage","Defiance"],"Bell":["Enhance Health","Punishing Benediction","Guarding Seal","Insulting Roar","Fury"],"Mirror":["Warding Shield","Ironclad Defense","Impact Hit","Survival Willpower","Block Pain"]},"Assassin":{"Parchment":["Quick Slice","Shadowstrike","Heart Gore","Whirlwind Slice","Shadow Fall","Insignia Explosion"],"Compass":["Ambush","Savage Roar","Infiltrate","Flash Slice","Storm Rampage","Defiance"],"Bell":["Heightened Sixth Sense","Apply Poison","Assault Stance","Ambush Stance","Revitalization Contract"],"Mirror":["Exploit Weakness","Rear Smite","Impact Hit","Defense Break","Determination"]},"Ranger":{"Parchment":["Snipe","Snare Shot","Drill Dart","Burst Arrow","Explosion Trap","Tempest Shot"],"Compass":["Deadshot","Marking Shot","Suppressing Arrow","Gale Arrow","Arrow Scattershot","Defiance"],"Bell":["Vigilant Eye","Wind Vigor","Hunter's Resolve","Rooting Eye","Revitalization Contract"],"Mirror":["Concentrated Fire","Focused Eye","Unyielding Resolve","Melee Fire","Hunter's Soul"]},"Sorcerer":{"Parchment":["Flame Arrow","Firestorm","Blaze","Frost Burst","Wish of Concentration","Hellfire"],"Compass":["Ice Chain","Bittercold Wind","Frost","Winter's Shackles","Flame Scattershot","Defiance"],"Bell":["Fire Mark","Cold Snap","Robe of Cold","Grace of Resistance","Revitalization Contract"],"Mirror":["Robe of Earth","Robe of Flame","Absorb Essence","Grace of Enhancement","Vitality Evaporation"]},"Spiritmaster":{"Parchment":["Cold Shock","Summon: Fire Spirit","Jointstrike: Curse","Summon: Earth Spirit","Dimensional Control","Elemental Fusion"],"Compass":["Combustion","Summon: Water Spirit","Soul's Cry","Summon: Wind Spirit","Rapid Scattershot","Defiance"],"Bell":["Spirit Strike","Spirit's Descent","Spirit Revitalization","Spirit Communion","Element Unification"],"Mirror":["Spirit Protection","Corrode","Mental Focus","Consecutive Countercurrent","Revitalization Contract"]},"Cleric":{"Parchment":["Earth's Retribution","Debilitating Mark","Chain of Torment","Condemnation","Radiant Recovery","Bolt"],"Compass":["Judgment Thunder","Divine Aura","Light of Regeneration","Healing Light","Lightning Strike Scattershot","Defiance"],"Bell":["Warm Benediction","Empyrean Lord's Grace","Immortal Veil","Prayer of Concentration","Survival Willpower"],"Mirror":["Empyrean Lords' Benediction","Healing Enhancement","Heal Block","Radiant Benediction","Earth's Grace"]},"Chanter":{"Parchment":["Onslaught","Rushing Smash","Wave Blow","Heat Wave Blow","Dark Crush","Spinning Strike"],"Compass":["Incandescent Blow","Impactful Crush","Tremor Crush","Recuperation","Gust Rampage","Defiance"],"Bell":["Blessing of Life","Protection Circle","Attack Preparation","Raging Spell","Survival Willpower"],"Mirror":["Crossguard","Inspiring Spell","Impact Hit","Earth's Promise","Wind's Promise"]},"Brawler":{"Parchment":["Flurry","Rampage","Chain Fist","Sweeping Kick","Exploding Fist","Ascending Blow"],"Compass":["Roundhouse","Whirlwind","Typhoon Flurry","Ground Smash","Shoulder Tackle","Defiance"],"Bell":["Mental Conversion","Shatter Frontline","Rampage Boost","Impact Blow","Revitalization Contract"],"Mirror":["Hold the Line","Dominance","Impact Hit","Massive Rage","Lightweight"]}};
+const E=engine(),{SLOTS,ALL,FLEX}=E,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>'i'+Math.random().toString(36).slice(2,9),copy=o=>JSON.parse(JSON.stringify(o));
+const COL={'Primal Vigor':'#b8322f','Magic Armor':'#2c62ad','Punishing Overture':'#7d3a9c','Indomitable Dedication':'#8a6410','Protected Soul':'#187163'};
+const BON={'Magic Armor':['1,500 MP when MP is at 20% or less','+1,000 PvE defence at 50% MP or more'],'Primal Vigor':['+60 PvE attack at 70% HP or more','+150 PvE attack at 70% HP or more'],'Indomitable Dedication':['+5% PvP damage tolerance','+50% PvP tolerance for 5s when crowd-controlled'],'Punishing Overture':['+5% PvE damage tolerance','+100 PvE attack and +5% boss damage at 70% HP or more'],'Protected Soul':['+5% restoration','+10% status resist, 10,000 shield at 30% HP or less']};
+const ICO={Chalice:'<path d="M14 8h26c1 14-4 21-13 21S13 22 14 8zM27 29v12M17 46h20l-4-5H21z"/><path d="M15 14h24"/>',Parchment:'<path d="M15 9h27c-4 0-5 3-5 6v25c0 4-2 6-6 6H12c4 0 5-3 5-6V14c0-3-1-5-4-5"/><path d="M23 19h9M23 26h9M23 33h9"/>',Compass:'<circle cx="27" cy="28" r="18"/><path d="M27 6v4M36 19l-5 13-13 5 5-13z"/><circle cx="27" cy="28" r="2"/>',Bell:'<path d="M27 8c-9 0-11 8-11 15 0 9-5 11-5 15h32c0-4-5-6-5-15 0-7-2-15-11-15zM27 8V5"/><path d="M22 42c1 5 9 5 10 0"/>',Mirror:'<ellipse cx="27" cy="20" rx="13" ry="15"/><path d="M27 35v13M22 48h10M20 21c0-5 3-8 7-9"/>',Scales:'<path d="M27 7v38M18 47h18M9 14h36M9 14L3 30h12zM45 14l-6 16h12z"/><path d="M3 30c1 5 11 5 12 0M39 30c1 5 11 5 12 0"/>'};
+const icon=s=>`<svg viewBox="0 0 54 54" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[s]}</svg>`;
+// ---- uploaded pictures: key is "Slot|Set", or "Slot|*" for every set ----
+let pics={},pset='*',psel='Chalice',pdb=null,pas=null;
+const PKEY='arcana.pics.v1',okUrl=u=>/^\/_blob\/[\w-]+$/.test(u)||/^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(u);
+try{const x=JSON.parse(localStorage.getItem(PKEY));for(const k in x||{})if(okUrl(x[k]))pics[k]=x[k]}catch(e){}
+const picOf=(s,set)=>set&&pics[s+'|'+set]||pics[s+'|*'],art=(s,set)=>{const u=picOf(s,set);return u?`<img src="${u}" alt="">`:icon(s)};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s'),list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1],few=n=>n<10?n.toFixed(0):Math.round(n/5)*5;
+// Brawler skills were first saved under the original tool's names; convert those to the Global ones
+const OLD={"Combo Strike":"Flurry","Spinning Kick":"Sweeping Kick","Explosive Fist":"Exploding Fist","Ascending Strike":"Ascending Blow","Flying Kick":"Roundhouse","Gale Strike":"Whirlwind","Typhoon Barrage":"Typhoon Flurry","Ground Slam":"Ground Smash","Iron Mountain Charge":"Shoulder Tackle","Mind Shift":"Mental Conversion","Frontal Breakthrough":"Shatter Frontline","Rampage Amplification":"Rampage Boost","Intimidation":"Dominance","Colossal Rage":"Massive Rage"};
+const mig=o=>{const s=o&&((o.by||o.byClass||{}).Brawler||(o.class==='Brawler'?o:null));if(!s)return o;const f=n=>OLD[n]||n;
+ for(const c of s.cards||[])for(const x of c.skills||[])x.n=f(x.n);for(const r of s.rings||[])for(const x of r.lines||[])if(x.skill)x.skill=f(x.skill);
+ if(s.goals){const g={};for(const k in s.goals)if(OLD[k]||!g[k])g[f(k)]=s.goals[k];s.goals=g}return o};
+const blank=()=>({baseAll:14,req:[null,null],cards:[],rings:[],goals:{}});
+const seed=()=>({v:1,t:0,cls:'Brawler',by:{Brawler:blank()}});
+const KEY='arcana.mine.v1';
+// accepts this page's own code, or a link or saved file from the original tool
+function clean(o){mig(o);
+ if(o&&o.class&&!o.by&&!o.byClass)o={cls:o.class,byClass:{[o.class]:o}};
+ const src=o&&(o.by||o.byClass);if(!src||!D[o.cls])throw Error('That isn\u2019t a setup this page can read.');
+ const by={};for(const k in src){if(!D[k]||!src[k])continue;const s=src[k],names=E.poolOf(D,k,'Chalice'),b=blank();b.assume=!!s.assume;b.baseAll=Number.isFinite(+s.baseAll)&&s.baseAll!=null?+s.baseAll:14;
+  b.req=(Array.isArray(s.req)?s.req:[s.requireSet,null]).slice(0,2).map(r=>r&&ALL.includes(r.set)?{set:r.set,pieces:r.pieces===4?4:2}:null);while(b.req.length<2)b.req.push(null);
+  for(const c of s.cards||[])if(SLOTS.includes(c.slot)&&ALL.includes(c.set)&&Array.isArray(c.skills)&&c.skills.length===4)b.cards.push({id:uid(),slot:c.slot,set:c.set,mode:c.mode==='reroll'?'reroll':'keep',must:!!c.must||c.mode==='pinned',skills:c.skills.map(x=>({n:String(x.n),l:Math.max(1,Math.min(4,x.l|0))}))});
+  for(const r of s.rings||[])if(Array.isArray(r.lines))b.rings.push({id:uid(),must:!!(r.must||r.pinned),lines:r.lines.slice(0,6).map(l=>({skill:names.includes(l.skill)?l.skill:null,locked:!!l.locked}))});
+  for(const n of names){const g=(s.goals||{})[n];if(!g)continue;const x={};for(const f of['base','target','weight'])if(g[f]!=null&&g[f]!==''&&Number.isFinite(+g[f]))x[f]=+g[f];b.goals[n]=x}
+  by[k]=b}
+ return{v:1,t:o.t||Date.now(),cls:o.cls,by}}
+const decode=txt=>{txt=txt.trim();if(txt[0]==='{')return clean(JSON.parse(txt));const m=txt.match(/#s=([\w-]+)/),b=(m?m[1]:txt).replace(/-/g,'+').replace(/_/g,'/');return clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)))))};
+const encode=o=>{let b='';for(const x of new TextEncoder().encode(JSON.stringify(o)))b+=String.fromCharCode(x);return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+let PL=null,kSel=-1,store=seed(),fresh=true,synced=false,S,R=null,U=null,sel=0,hist=[],cloud=null,cloudT=0,busy=false,again=false;
+try{const x=mig(JSON.parse(localStorage.getItem(KEY)));if(x&&x.by&&D[x.cls]&&x.t>store.t){store=x;fresh=false}}catch(e){}
+const use=()=>{S=store.by[store.cls]=store.by[store.cls]||blank()};use();
+let kept=true;
+const note=()=>{$('savenote').textContent=!store.t?'':synced?'Saved to your account':kept?'Saved in this browser. Use \u201cImport or copy\u201d to move it to another device.':'This browser isn\u2019t saving your changes. Use \u201cImport or copy\u201d to keep a code.';$('hellow').hidden=store.t>0};
+async function push(){if(!cloud){return}if(busy){again=true;return}busy=true;again=false;try{await cloud.set({t:store.t,json:JSON.stringify(store)});synced=true}catch(e){if(!synced)cloud=null;synced=false}note();busy=false;if(again)push()}
+function saved(){store.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){kept=false}note();clearTimeout(cloudT);cloudT=setTimeout(push,1200)}
+const edit=f=>{hist.push(JSON.stringify(store));if(hist.length>40)hist.shift();f();saved();$('undo').disabled=false;renderOwn();paintTiles();run()};
+// ---- worker ----
+let W=null,job=0,tm=0;
+const src=`const E=(${engine})();onmessage=({data:{D,st,id}})=>{const r=E.solve(D,st,40,p=>postMessage({id,p}));r.res=r.res.slice(0,8);postMessage({id,r});postMessage({id,pl:E.plan(D,{...st,rings:st.prings}).plans});postMessage({id,u:r.res[0]?E.upgrades(D,st,r.res[0]):[]})}`;
+let url=null;try{url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}))}catch(e){}
+const planRings=()=>{const o=S.rings.filter(r=>r.lines.length);if(S.assume)for(let i=0;o.length<2;i++)o.push({id:'as'+i,lines:[0,1,2,3,4].map(()=>({skill:null,locked:false}))});return o};
+const payload=()=>({class:store.cls,baseAll:S.baseAll,req:S.req.filter(Boolean),cards:S.cards,rings:S.rings.filter(r=>r.lines.length),prings:planRings(),goals:S.goals});
+function got(d){if(d.id!==job)return;if(d.p!=null){$('sub').textContent='Checking setups, '+Math.round(d.p*100)+'% done';return}if(d.r){R=d.r;sel=0;U=null;render()}if(d.pl){PL=d.pl;kSel=-1;renderPlan()}if(d.u){U=d.u;renderUps()}}
+function local(id){setTimeout(()=>{if(id!==job)return;const st=copy(payload()),r=E.solve(D,st,40,null,20000);r.res=r.res.slice(0,8);got({id,r});got({id,pl:E.plan(D,{...st,rings:st.prings}).plans});got({id,u:r.res[0]?E.upgrades(D,st,r.res[0]):[]})},20)}
+function run(){clearTimeout(tm);tm=setTimeout(()=>{const id=++job;if(W)W.terminate();W=null;if(!url)return local(id);
+ try{W=new Worker(url);W.onmessage=e=>got(e.data);W.onerror=()=>{url=null;W=null;local(id)};W.postMessage({D,st:payload(),id})}catch(e){url=null;local(id)}},180)}
+// ---- result ----
+const cardOf=id=>S.cards.find(c=>c.id===id),noOf=c=>{const l=S.cards.filter(x=>x.slot===c.slot);return l.length>1?' '+(l.indexOf(c)+1):''};
+const triesTxt=n=>n?'about '+few(n)+' tries':'no rerolls';
+const diff=(r,i)=>{if(!i)return'Best match';const a=R.res[0],d=r.cards.filter(c=>!a.cards.some(x=>x.id===c.id)).map(c=>{const o=cardOf(c.id);return o.slot+noOf(o)});return d.length?'Uses '+list(d):'Different rings'};
+function render(){
+ const b=R.res[sel],tg=Object.values(S.goals).filter(g=>g.target>0).length;
+ $('opts').innerHTML=R.res.map((r,i)=>`<button data-opt="${i}" aria-pressed="${i===sel}">Setup ${i+1}<small>${r.gap?r.gap+' short':'All met'}, ${triesTxt(r.tries)}</small><small>${esc(diff(r,i))}</small></button>`).join('');
+ if(!b){$('say').textContent=S.req.some(Boolean)?'Your cards can\u2019t make those set bonuses together.':'Nothing to optimize yet.';$('sub').textContent=S.req.some(Boolean)?'Choose a different bonus, or add the missing cards below.':'';$('spread').innerHTML=$('rspread').innerHTML=$('rolls').innerHTML='';$('cost').textContent='';$('sets').innerHTML='';$('ups').innerHTML='';renderBars(null);renderSets();return}
+ const miss=Object.entries(S.goals).filter(([n,g])=>g.target>0&&b.skills[n]&&b.skills[n].total<g.target).map(([n,g])=>[n,g.target-b.skills[n].total]).sort((a,c)=>c[1]-a[1]);
+ $('say').textContent=!S.cards.length?'Add the cards you own to get started.':!tg?'Set some skill targets to see the best setup.':b.gap?`Best rolls leave you ${plural(b.gap,'level')} short, on ${plural(miss.length,'skill')}.`:'This setup can reach every target.';
+ const notes=[];if(miss.length)notes.push('Missing: '+miss.map(([n,k])=>n+' '+k).join(', ')+'.');if(!S.rings.length)notes.push('No rings entered yet.');if(R.skipped)notes.push(plural(R.skipped,'card')+' left out: see the red outlines below.');if(!R.exact)notes.push('Too many combinations to check them all, so this is a close estimate.');
+ $('sub').textContent=notes.join(' ');
+ $('spread').innerHTML=SLOTS.map(sl=>{const c=b.cards.find(x=>cardOf(x.id)?.slot===sl);if(!c)return`<button class="none" data-new="${sl}">No usable ${sl}. Add one.</button>`;const o=cardOf(c.id);
+  return`<button class="card" style="--s:${COL[o.set]}" data-card="${c.id}"><div class="hd">${art(sl,o.set)}<b>${sl}${noOf(o)}</b><span>${o.set}</span></div><ul>${c.skills.map(x=>`<li class="${x.want?'':'no'}"><span>${esc(x.n)}</span><b>${!c.done&&x.old&&x.old!==x.l?x.old+' → ':''}${x.l}</b></li>`).join('')}</ul><div class="ft${c.done?'':' roll'}">${c.done?'Ready as it is':'Roll for these levels'}</div></button>`}).join('');
+ $('rspread').innerHTML=b.rings.map(r=>`<div class="rg"><h3>Ring ${S.rings.findIndex(x=>x.id===r.id)+1}</h3>${r.lines.map(l=>l.changed?`<em>${esc(l.skill)} (reroll)</em>`:esc(l.skill||'Stat line')).join(', ')}</div>`).join('')
+  +b.sets.map(([s,p])=>`<div class="rg"><h3>${s}, ${p} pieces</h3><span class="soft">${p>3&&s==='Primal Vigor'?BON[s][1]:BON[s][0]+(p>3?'. '+BON[s][1]:'')}</span></div>`).join('');
+ const todo=b.cards.filter(c=>!c.done).sort((a,c)=>c.p-a.p),n=b.tries;
+ $('cost').textContent=todo.length?`About ${few(n)} tries in total on average: ${(few(n)/10).toFixed(1)}M kinah and ${few(n)*2} Soul Crystals. Easiest first. Enter levels as you roll and the plan updates.`:'';
+ $('rolls').innerHTML=todo.map(c=>{const o=cardOf(c.id);return`<div class="act"><div><h3>${o.slot}${noOf(o)}, ${o.set}</h3>${c.skills.map(x=>`${esc(x.n)} <b>${x.l}</b>`).join(', ')}${c.known?'':'<br><span class="soft">Current levels not entered, so check it first.</span>'}</div><div><div class="odds">1 in ${Math.round(1/c.p)}<small>per try</small></div></div>${c.ok.length>1?`<details><summary>${c.ok.length} rolls work equally well</summary>${c.ok.map(L=>`<div>${c.skills.map((x,k)=>esc(x.n)+' '+L[k]).join(', ')}</div>`).join('')}</details>`:''}<div style="grid-column:1/-1"><button data-card="${c.id}" data-k="1">Enter its levels</button></div></div>`}).join('')
+  +b.rings.flatMap(r=>r.lines.filter(l=>l.changed).map(l=>`<div class="act"><div><h3>Ring ${S.rings.findIndex(x=>x.id===r.id)+1}</h3>${esc(l.old||'Stat line')} into <b>${esc(l.skill)}</b></div></div>`)).join('')||'<p>Nothing to reroll. Equip the cards above.</p>';
+ renderBars(b);renderSets();renderUps();markOwn()}
+function renderBars(b){for(const el of document.querySelectorAll('.sk[data-s]')){const n=el.dataset.s,g=S.goals[n]||{},x=b?b.skills[n]:null,base=g.base??S.baseAll,t=x?x.total:base,m=24,w=v=>Math.min(100,v/m*100)+'%';
+ el.querySelector('.bar').innerHTML=`<i class="r" style="width:${w(t)}"></i>${x?`<i class="t" style="width:${w(x.base+x.card)}"></i>`:''}<i class="b" style="width:${w(x?x.base:base)}"></i>${g.target>0?`<u style="left:calc(${w(g.target)} - 1px)"></u>`:''}`;
+ const v=el.querySelector('.nm span');v.textContent=g.target>0?t+' of '+g.target:t;v.className=g.target>t?'miss':''}}
+function renderSets(){if(!R)return;const P=R.pats.filter(p=>p.pt.length),mx=Math.max(1,...P.map(p=>p.gap));
+ $('sets').innerHTML=P.map((p,i)=>`<button class="it" data-set="${i}"><span class="h"><b>${p.pt.map(([s,k])=>k+' '+s).join(' + ')}</b><b>${p.gap?p.gap+' short':'All met'}</b></span><div class="g"><i style="width:${p.gap/mx*100}%;background:#e58fb0"></i></div><small>${triesTxt(p.tries)} on average</small></button>`).join('')||'<p class="top">No set bonuses available from these cards yet.</p>'}
+function renderUps(){const b=R&&R.res[0];if(!b){$('ups').innerHTML='';return}
+ if(!U){$('ups').innerHTML='<p class="top soft">Working out upgrades…</p>';return}
+ $('ups').innerHTML=!b.def?'<p class="top">Your targets are all within reach, so you need nothing new.</p>':U.slice(0,6).map(u=>{const k=b.gap-u.gap;return`<div class="it"><span class="h"><b>${u.kind==='ring'?u.label:'New '+u.slot+(u.set?', '+u.set:'')}</b><b>${b.gap} → ${u.gap} short</b></span><div class="g"><i style="width:${Math.max(0,k/b.gap*100)}%"></i></div><small>${u.kind==='ring'?'Skill lines to aim for: '+esc(list([...new Set(u.lines)])):'Choose '+esc(list(u.pick))+'. '+(u.n===4?(u.set?'':'Use an Overture, Dedication or Soul card, since those let you choose all four skills. ')+'Choosing four costs 11M kinah and 70 Soul Crystals.':(u.set?'':'Primal Vigor or Magic Armor is enough. ')+'The other two skills are random.')}</small></div>`}).join('')||'<p class="top">No single new card or ring gets you closer.</p>'}
+// ---- inputs ----
+function renderSkills(){const d=D[store.cls],cap='<div class="sk cap"><span>Skill</span><span>Base</span><span>Target</span><span>Priority</span></div>';
+ const row=n=>{const g=S.goals[n]||{},id=n.replace(/\W/g,'');const o=[8,12,16,20];if(g.target>0&&!o.includes(g.target))o.push(g.target);const more=Array.from({length:24},(_,i)=>i+1).filter(x=>!o.includes(x)),op=x=>`<option${x===g.target?' selected':''}>${x}</option>`;
+  return`<div class="sk" data-s="${esc(n)}"><div><div class="nm"><b>${esc(n)}</b><span></span></div><div class="bar"></div></div><input id="b-${id}" data-f="base" type="number" min="0" max="20" placeholder="${S.baseAll}" value="${g.base??''}" aria-label="${esc(n)} base level"><select id="t-${id}" data-f="target" aria-label="${esc(n)} target"><option value="">None</option>${o.map(op).join('')}<optgroup label="Other">${more.map(op).join('')}</optgroup></select><select id="w-${id}" data-f="weight" aria-label="${esc(n)} priority">${[1,2,3,4,5].map(x=>`<option${x===(g.weight||1)?' selected':''}>${x}</option>`).join('')}</select></div>`};
+ $('skills').innerHTML=[['Active skills',[...d.Parchment,...d.Compass]],['Passive skills',[...d.Bell,...d.Mirror]]].map(([t,l])=>`<div><h3 style="margin:14px 0 6px">${t}</h3>${cap}${l.map(row).join('')}</div>`).join('')}
+function renderOwn(){const q=$('find').value.trim().toLowerCase(),hit=a=>!q||a.some(n=>(n||'').toLowerCase().includes(q));
+ $('own').innerHTML=SLOTS.map(sl=>{const l=S.cards.filter(c=>c.slot===sl);return`<div><h3>${sl}</h3><div class="grid">${l.map((c,i)=>{if(!hit(c.skills.map(x=>x.n)))return'';const e=E.cardError(D,store.cls,c),k=E.known(c);return`<button class="mini${e?' bad':''}" style="--s:${COL[c.set]}" data-card="${c.id}"><span class="h"><b><i></i>${sl}${l.length>1?' '+(i+1):''}</b><small data-in="${c.id}"></small></span>${c.skills.map(x=>esc(x.n)+(k?' '+x.l:'')).join(', ')}<small>${e||c.set+(k?'':', levels not entered')+(c.mode==='keep'?', no rerolls':'')+(c.must?', always equipped':'')}</small></button>`}).join('')}<button class="mini add" data-new="${sl}">Add a ${sl}</button></div></div>`}).join('')
+  +`<div><h3>Rings</h3><div class="grid">${S.rings.map((r,i)=>hit(r.lines.map(l=>l.skill))?`<button class="mini" data-ring="${r.id}"><b>Ring ${i+1}</b><br>${esc(r.lines.map(l=>l.skill||'Stat line').join(', '))}<small>${plural(r.lines.filter(l=>!l.locked).length,'line')} free to reroll${r.must?', always equipped':''}</small></button>`:'').join('')}<button class="mini add" data-newring>Add a ring</button></div></div>`;markOwn()}
+function markOwn(){const b=R&&R.res[sel];document.querySelectorAll('[data-in]').forEach(e=>{const on=b&&b.cards.some(c=>c.id===e.dataset.in);e.textContent=on?'In this setup':'';e.closest('.mini').classList.toggle('in',!!on)})}
+function renderAll(){$('cn').textContent=store.cls;$('cls').innerHTML=Object.keys(D).map(c=>`<option${c===store.cls?' selected':''}>${c}</option>`).join('');$('baseAll').value=S.baseAll;$('pbase').value=S.baseAll;$('pring').checked=!!S.assume;buildTiles();
+ [0,1].forEach(i=>{const r=S.req[i];$('req'+i).innerHTML='<option value="">Any</option>'+[4,2].map(p=>`<optgroup label="${p} pieces">${ALL.map(s=>`<option value="${p}|${s}"${r&&r.set===s&&r.pieces===p?' selected':''}>${p} ${s}</option>`).join('')}</optgroup>`).join('')});
+ $('undo').disabled=!hist.length;renderSkills();renderOwn();renderBars(null);$('hcls').innerHTML=Object.keys(D).map(c=>`<button data-cls="${c}">${c}</button>`).join('');note()}
+// ---- plan view ----
+const baseOf=n=>(S.goals[n]||{}).base??S.baseAll,wantOf=n=>Math.max(0,((S.goals[n]||{}).target||0)-baseOf(n)),starred=n=>((S.goals[n]||{}).weight||1)>1;
+function buildTiles(){const d=D[store.cls],t=n=>{const id=n.replace(/\W/g,''),q=esc(n);return`<div class="tile" data-t="${q}"><div class="n"><span>${q}</span><button class="star" data-star aria-label="Priority: ${q}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.3-.8z"/></svg></button></div><div class="st"><button data-d="-1" aria-label="One less ${q}">\u2212</button><input id="p-${id}" type="number" inputmode="numeric" min="0" max="12" aria-label="Levels wanted for ${q}"><button data-d="1" aria-label="One more ${q}">+</button></div><small></small></div>`};
+ $('tiles').innerHTML=`<h3 class="top">Active skills</h3><div class="tiles">${[...d.Parchment,...d.Compass].map(t).join('')}</div><h3 class="top">Passive skills</h3><div class="tiles p">${[...d.Bell,...d.Mirror].map(t).join('')}</div>`;paintTiles()}
+const curPlan=()=>PL&&PL[kSel<0?PL.length-1:kSel];
+function paintTiles(){let sum=0;const pl=curPlan();for(const el of document.querySelectorAll('.tile')){const n=el.dataset.t,w=wantOf(n),b=baseOf(n),i=el.querySelector('input');sum+=w;el.classList.toggle('on',w>0);if(document.activeElement!==i||+i.value!==w)i.value=w;
+  el.querySelector('.star').setAttribute('aria-pressed',starred(n));el.querySelector('[data-d="-1"]').disabled=!w;el.querySelector('[data-d="1"]').disabled=w>=12;
+  const s=el.querySelector('small'),got=pl&&pl.skills[n]?pl.skills[n].total:null,miss=w&&got!=null?b+w-got:0;s.textContent=w?`Level ${b} to ${b+w}${miss>0?', '+miss+' short':''}`:`Level ${b}`;s.className=miss>0?'miss':''}
+ $('psum').innerHTML=`You\u2019re asking for <b>${sum}</b> levels. Six cards give <b>54</b>${planRings().length?', and your rings add up to <b>'+planRings().slice(0,2).reduce((a,r)=>a+r.lines.length,0)+'</b>':''}.`;$('ringL').hidden=S.rings.length>1}
+const LV=E.LAY.map(x=>x[0]);
+// "at least" wording when it is exact, otherwise the target levels
+function goalTxt(c,nm){const m=c.skills.map((_,k)=>Math.min(...c.ok.map(L=>L[k]))),exact=LV.filter(L=>L.every((v,k)=>v>=m[k])).length===c.ok.length;
+ return exact?c.skills.map((x,k)=>m[k]>1?`${nm(x)} <b>${m[k]}${m[k]<4?' or more':''}</b>`:'').filter(Boolean).join(', ')||'any levels':c.skills.filter(x=>x.want&&x.l>1).map(x=>`${nm(x)} <b>${x.l}</b>`).join(', ')}
+function renderPlan(){const any=Object.keys(S.goals).some(n=>wantOf(n)>0),b=curPlan();paintTiles();
+ if(!any||!b){$('psay').textContent=any?'Those set bonuses can\u2019t be made together.':'Raise a skill above to see which arcana to get.';for(const i of['psub','ks','pcards','pcost','steps'])$(i).innerHTML='';return}
+ const cur=PL.indexOf(b),worst=PL[PL.length-1];
+ $('psay').textContent=(b.k?`Get ${plural(b.k,'new card')}`:'Use the cards you own')+(b.gap?` and you\u2019ll be ${plural(b.gap,'level')} short.`:' to reach every level you want.');
+ $('psub').textContent=worst.gap&&b===worst?`More new cards wouldn\u2019t help beyond this: ${worst.gap} short is the best six cards can do for these levels.${planRings().length<2?' Rings may cover the rest.':''}`:'';
+ $('ks').innerHTML=PL.map((q,i)=>`<button data-k="${i}" aria-pressed="${i===cur}">${q.k?plural(q.k,'new card'):'No new cards'}<small>${q.gap?q.gap+' short':'All levels met'}</small></button>`).join('');
+ const isNeed=(c,x)=>!c.hyp||c.need.includes(x.n),nm=c=>x=>isNeed(c,x)?esc(x.n):'Any other skill',setTxt=c=>c.set||(c.choose>2?'Overture, Dedication or Soul':'Any set'),bySlot={};b.cards.forEach(c=>bySlot[c.hyp?c.slot:cardOf(c.id)?.slot]=c);
+ $('pcards').innerHTML=SLOTS.map(sl=>{const c=bySlot[sl];if(!c)return`<div class="none">No ${sl} in this plan.</div>`;const o=c.hyp?null:cardOf(c.id),sk=c.hyp?[...c.skills].sort((x,y)=>isNeed(c,y)-isNeed(c,x)):c.skills;
+  return`<div class="card${c.hyp?' new':''}" style="--s:${COL[c.hyp?c.set:o.set]||'#6b4a55'}"><div class="tag">${c.hyp?'Get this card':'You own it'}</div><div class="hd">${art(sl,c.hyp?c.set:o.set)}<b>${sl}${o?noOf(o):''}</b><span>${c.hyp?setTxt(c):o.set}</span></div><ul>${sk.map(x=>`<li class="${x.want&&isNeed(c,x)?'':'no'}"><span>${nm(c)(x)}</span><b>${x.l}</b></li>`).join('')}</ul></div>`}).join('');
+ $('pcost').textContent=`About ${kn(b.kin)} kinah and ${Math.round(b.soul)} Soul Crystals on average${b.mys?', plus '+Math.round(b.mys)+' Mysterious Crystals':''}.`;
+ const odd=v=>v>.995?'<div class="odds">Any roll</div>':`<div class="odds">1 in ${v>.67?(1/v).toFixed(1):Math.round(1/v)}<small>per try</small></div>`;
+ const get=c=>{const n=c.need.length,rest=c.need.slice(c.choose);return`<div class="act"><div><h3>Get a ${c.slot}${c.set?', '+c.set:''}</h3>${n?`Choose <b>${esc(list(c.need.slice(0,c.choose)))}</b> when you transmute it.`:'Any skills will do.'}${rest.length?` This set only lets you choose two, so you also need <b>${esc(list(rest))}</b> to turn up.`:''} ${!c.set?(c.choose>2?'Overture, Dedication and Soul cards let you choose that many.':'Any set works.'):''}</div>${rest.length?'<div>'+odd(c.hit)+'</div>':'<div></div>'}<div style="grid-column:1/-1"><button data-got="${c.slot}">I got this card</button></div></div>`};
+ const roll=c=>{const o=c.hyp?null:cardOf(c.id);return`<div class="act"><div><h3>Roll ${c.hyp?'the new '+c.slot:o.slot+noOf(o)}</h3>${goalTxt(c,nm(c))}${!c.hyp&&!c.known?'<br><span class="soft">Current levels not entered, so check it first.</span>':''}</div><div>${odd(c.p)}</div>${c.hyp?'':`<div style="grid-column:1/-1"><button data-card="${c.id}" data-k1="1">Enter its levels</button></div>`}</div>`};
+ $('steps').innerHTML=b.cards.filter(c=>c.hyp).map(get).join('')+b.cards.filter(c=>!c.done&&c.p<.995).sort((x,y)=>y.p-x.p).map(roll).join('')+b.rings.map((q,i)=>{const l=q.lines.filter(x=>x.changed).map(x=>x.skill);return l.length?`<div class="act"><div><h3>${S.rings.some(x=>x.id===q.id)?'Ring '+(S.rings.findIndex(x=>x.id===q.id)+1):'Ring '+(i+1)+', to get'}</h3>Aim for these lines: <b>${esc(list(l))}</b></div></div>`:''}).join('')||'<p>Nothing to change. Equip the cards above.</p>'}
+const kn=v=>v>=1e6?(v/1e6).toFixed(v<1e7?1:0)+'M':Math.round(v/1e3)+'k';
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=b.closest('.tile').dataset.t;
+ if('star' in b.dataset)edit(()=>{const g=S.goals[n]=S.goals[n]||{};if(starred(n))delete g.weight;else g.weight=3});else setWant(n,wantOf(n)+ +b.dataset.d);renderSkills();renderBars(R&&R.res[sel])});
+function setWant(n,w){w=Math.max(0,Math.min(12,Math.round(w)||0));edit(()=>{const g=S.goals[n]=S.goals[n]||{};if(w)g.target=baseOf(n)+w;else delete g.target})}
+$('tiles').addEventListener('change',e=>{if(e.target.type!=='number')return;setWant(e.target.closest('.tile').dataset.t,+e.target.value);renderSkills();renderBars(R&&R.res[sel])});
+$('pring').onchange=e=>edit(()=>S.assume=e.target.checked);
+const view=()=>{const h=location.hash.slice(1),v=['mine','pictures'].includes(h)?h:'plan';for(const i of['plan','mine','pictures']){$('v-'+i).hidden=i!==v;i===v?$('t-'+i).setAttribute('aria-current','page'):$('t-'+i).removeAttribute('aria-current')}if(v==='pictures')drawPics()};
+const pid=k=>k.toLowerCase().replace('*','all').replace(/[^a-z]+/g,'-'),say=t=>$('pmsg').textContent=t;
+function keepPics(){try{localStorage.setItem(PKEY,JSON.stringify(pics));return true}catch(e){return false}}
+function drawPics(){const f=document.activeElement&&document.activeElement.id;
+ $('psets').innerHTML=['*',...ALL].map((s,i)=>`<button id="ps${i}" data-pset="${s}" aria-pressed="${s===pset}">${s==='*'?'Every set':s}</button>`).join('');
+ $('pnote').textContent=pset==='*'?'These show on every card, unless you add one for a specific set.':'These show only on '+pset+' cards. Empty slots use your \u201cEvery set\u201d picture.';
+ $('drops').innerHTML=SLOTS.filter(s=>pset==='*'||s!=='Scales'||FLEX.includes(pset)).map(s=>{const k=s+'|'+pset,own=pics[k],u=own||picOf(s,pset);return`<div class="drop${s===psel?' sel':''}${own?' has':''}" data-slot="${s}" tabindex="0" id="dr-${s}" aria-label="${s} picture"><b>${s}</b><div class="im">${u?`<img src="${u}" alt="${s}"${own?'':' style="opacity:.45"'}>`:icon(s)}</div><label class="up">${own?'Replace':'Choose picture'}<input type="file" accept="image/*" id="f-${s}" data-file="${s}" aria-label="Choose a ${s} picture"></label>${own&&(pas||own.startsWith('data:'))?`<button data-rm="${s}" id="rm-${s}">Remove</button>`:''}</div>`}).join('');
+ const e=f&&$(f);if(e&&document.activeElement!==e)e.focus({preventScroll:true})}
+const redraw=()=>{if(R)render();if(PL)renderPlan();if(!$('v-pictures').hidden)drawPics()};
+// shrink in the browser first, so uploads are small and always a plain image
+async function shrink(file,max){const u=URL.createObjectURL(file);try{const im=new Image();im.src=u;await im.decode();const w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)throw 0;const q=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*q));c.height=Math.max(1,Math.round(h*q));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(0),'image/webp',.88))}finally{URL.revokeObjectURL(u)}}
+const within=(q,ms)=>Promise.race([q,new Promise(ok=>setTimeout(ok,ms,null))]);
+const store2=(async()=>{try{const[d,a]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('assets')]);if(!d)return false;const s=await d.collection('pics').get();if(a){if(s.metadata?.fromCache)return false;pdb=d;pas=a}
+ const n={};for(const k in pics)if(pics[k].startsWith('data:'))n[k]=pics[k];for(const x of s.docs){const v=x.data(),u='/_blob/'+v.id;if(typeof v.key==='string'&&okUrl(u))n[v.key]=u}for(const k in pics)if(!a&&pics[k].startsWith('data:'))n[k]=pics[k];pics=n;keepPics();redraw();return !!a}catch(e){return false}})();
+const dropOld=async u=>{if(pas&&u&&u.startsWith('/_blob/')&&!Object.values(pics).includes(u))try{await pas.delete(u.slice(7))}catch(e){}};
+async function addPic(slot,set,file){
+ if(!file||!/^image\//.test(file.type))return'That file isn\u2019t a picture.';
+ let b;const cloudOk=await within(store2,12000);try{b=await shrink(file,cloudOk?640:320)}catch(e){return'That picture couldn\u2019t be opened. Try a PNG or JPG.'}
+ const k=slot+'|'+set,old=pics[k];
+ if(cloudOk){try{const a=await pas.upload(b);if(!okUrl('/_blob/'+a.id))throw Error('The upload didn\u2019t finish.');await pdb.doc('pics/'+pid(k)).set({key:k,id:a.id});pics[k]='/_blob/'+a.id;keepPics();redraw();dropOld(old);return''}catch(e){return'Upload failed: '+(e&&e.message||'please try again.')}}
+ pics[k]=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(b)});
+ if(!keepPics()){old?pics[k]=old:delete pics[k];return'There\u2019s no room left to save pictures in this browser.'}redraw();return'local'}
+async function addOne(slot,file){psel=slot;const set=pset;say('Adding '+slot+'\u2026');const e=await addPic(slot,set,file);say(e==='local'?slot+' picture added, saved in this browser only.':e||slot+' picture added.')}
+async function addMany(files){const bad=[];let n=0,loc=false;const set0=pset;for(const f of files){const nm=f.name.toLowerCase().replace(/[^a-z]+/g,' '),s=SLOTS.find(x=>nm.includes(x.toLowerCase().replace(/s$/,''))),set=ALL.find(x=>nm.includes(x.toLowerCase())||nm.includes(x.toLowerCase().split(' ')[1]))||set0;
+  if(!s||s==='Scales'&&set!=='*'&&!FLEX.includes(set)){bad.push(f.name);continue}say('Adding '+f.name+'\u2026');const e=await addPic(s,set,f);if(!e||e==='local'){n++;loc=loc||e==='local'}else bad.push(f.name)}
+ say(plural(n,'picture')+' added'+(loc?', saved in this browser only':'')+'.'+(bad.length?' Not added: '+bad.join(', ')+'. Check the slot name in the file name.':''))}
+async function rmPic(slot){const k=slot+'|'+pset,old=pics[k];if(!old)return;if(old.startsWith('/_blob/')){if(!await within(store2,12000)){say('Couldn\u2019t reach your saved pictures. Try again in a moment.');return}try{await pdb.doc('pics/'+pid(k)).delete()}catch(e){say('Couldn\u2019t remove it: '+(e&&e.message||'please try again.'));return}}
+ delete pics[k];keepPics();redraw();dropOld(old);say(slot+' picture removed.')}
+{const v=$('v-pictures'),tile=e=>e.target.closest&&e.target.closest('.drop'),mark=s=>{psel=s;for(const d of v.querySelectorAll('.drop'))d.classList.toggle('sel',d.dataset.slot===s)};
+ v.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.pset){pset=b.dataset.pset;say('');drawPics()}else if(b&&b.dataset.rm)rmPic(b.dataset.rm);else if(tile(e))mark(tile(e).dataset.slot)});
+ v.addEventListener('focusin',e=>{if(tile(e))mark(tile(e).dataset.slot)});
+ v.addEventListener('change',e=>{const f=[...e.target.files||[]];if(!f.length)return;if(e.target.id==='many')addMany(f);else addOne(e.target.dataset.file,f[0]);e.target.value=''});
+ v.addEventListener('dragover',e=>{e.preventDefault();for(const d of v.querySelectorAll('.drop'))d.classList.toggle('over',d===tile(e))});
+ v.addEventListener('dragleave',e=>{if(tile(e))tile(e).classList.remove('over')});
+ v.addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files],t=tile(e);for(const d of v.querySelectorAll('.drop'))d.classList.remove('over');if(!f.length)return;t&&f.length===1?addOne(t.dataset.slot,f[0]):addMany(f)});
+ addEventListener('paste',e=>{if(v.hidden||dlg.open)return;const f=[...e.clipboardData?.files||[]].find(x=>/^image\//.test(x.type));if(!f)return;e.preventDefault();if(pset!=='*'&&psel==='Scales'&&!FLEX.includes(pset))return say('Select a slot first.');addOne(psel,f)})}
+addEventListener('hashchange',view);view();
+// ---- editors ----
+const dlg=$('dlg');let X=null;
+function cardDlg(){const{c,isNew}=X,p=E.poolOf(D,store.cls,c.slot),k=X.k,left=9-c.skills.reduce((a,x)=>a+x.l,0),e=k&&left?(left>0?`${plural(left,'level')} still to place.`:`${plural(-left,'level')} too many.`):E.cardError(D,store.cls,c);
+ dlg.innerHTML=`<h2>${isNew?'Add a':'Edit'} ${c.slot}</h2><div class="top"><label class="f">Set<select id="d-set">${(c.slot==='Scales'?FLEX:ALL).map(s=>`<option${s===c.set?' selected':''}>${s}</option>`).join('')}</select></label></div>
+ ${c.skills.map((x,i)=>`<div class="ln"><select id="d-s${i}" data-sk="${i}" aria-label="Skill ${i+1}">${p.map(n=>`<option${n===x.n?' selected':''}${n!==x.n&&c.skills.some(y=>y.n===n)?' disabled':''}>${esc(n)}</option>`).join('')}</select>${k?`<div class="lv" role="group" aria-label="Level">${[1,2,3,4].map(l=>`<button data-lv="${i},${l}" aria-pressed="${l===x.l}">${l}</button>`).join('')}</div>`:''}</div>`).join('')}
+ <label class="c top"><input type="checkbox" id="d-k"${k?' checked':''}>I know its levels</label><label class="c"><input type="checkbox" id="d-r"${c.mode==='reroll'?' checked':''}>Levels may be rerolled</label><label class="c"><input type="checkbox" id="d-m"${c.must?' checked':''}>Always equip this card</label>
+ <p id="err" role="status">${e}</p><div class="row"><button class="go" data-ok ${e?'disabled':''}>Save card</button><button data-x>Cancel</button>${isNew?'':'<button data-dup>Duplicate</button><button data-del>Delete</button>'}</div>`}
+function ringDlg(){const{r,isNew}=X,d=D[store.cls],p=[...d.Parchment,...d.Compass];
+ dlg.innerHTML=`<h2>${isNew?'Add a ring':'Edit ring'}</h2><label class="f top">Lines<select id="d-n">${[[4,'4, regular'],[5,'5, with a stone or crafted'],[6,'6, crafted with a stone']].map(([n,t])=>`<option value="${n}"${n===r.lines.length?' selected':''}>${t}</option>`).join('')}</select></label>
+ ${r.lines.map((l,i)=>`<div class="ln"><select id="d-l${i}" data-rs="${i}" aria-label="Line ${i+1}"><option value="">Stat line</option>${p.map(n=>`<option${n===l.skill?' selected':''}${n!==l.skill&&r.lines.some(y=>y.skill===n)?' disabled':''}>${esc(n)}</option>`).join('')}</select><label class="c"><input type="checkbox" id="d-f${i}" data-free="${i}"${l.locked?'':' checked'}>Can reroll</label></div>`).join('')}
+ <label class="c top"><input type="checkbox" id="d-m"${r.must?' checked':''}>Always equip this ring</label><div class="row top"><button class="go" data-ok>Save ring</button><button data-x>Cancel</button>${isNew?'':'<button data-del>Delete</button>'}</div>`}
+const draw=()=>{const id=document.activeElement&&document.activeElement.id,lv=document.activeElement?.dataset?.lv;X.c?cardDlg():ringDlg();const f=id&&$(id)||lv&&dlg.querySelector(`[data-lv="${lv}"]`);if(f)f.focus()};
+const open=x=>{X=x;x.c?cardDlg():ringDlg();dlg.showModal()};
+const newCard=sl=>open({c:{id:uid(),slot:sl,set:sl==='Scales'?FLEX[0]:'Primal Vigor',mode:'reroll',must:false,skills:E.poolOf(D,store.cls,sl).slice(0,4).map(n=>({n,l:1}))},k:false,isNew:true});
+dlg.addEventListener('change',e=>{const t=e.target,v=t.value;if(!X)return;const o=X.c||X.r;
+ if(t.id==='d-set')o.set=v;else if(t.dataset.sk)o.skills[t.dataset.sk].n=v;else if(t.id==='d-k'){X.k=t.checked;if(!X.k)o.skills.forEach(x=>x.l=1)}else if(t.id==='d-r')o.mode=t.checked?'reroll':'keep';else if(t.id==='d-m')o.must=t.checked;
+ else if(t.id==='d-n'){while(o.lines.length<+v)o.lines.push({skill:null,locked:false});o.lines.length=+v}else if(t.dataset.rs)o.lines[t.dataset.rs].skill=v||null;else if(t.dataset.free)o.lines[t.dataset.free].locked=!t.checked;else return;draw()});
+dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.lv){const[i,l]=d.lv.split(',');X.c.skills[i].l=+l;draw();return}
+ if('x' in d){dlg.close();return}
+ if(d.imp!==undefined){try{const n=decode($('code').value);n.t=Date.now();edit(()=>{store=n;use()});renderAll();run();dlg.close()}catch(_){$('err').textContent='That isn\u2019t a setup link or code this page can read.'}return}
+ if(d.cp!==undefined){const c=encode(store);$('code').value=c;$('code').select();navigator.clipboard?.writeText(c).then(()=>$('err').textContent='Copied.',()=>$('err').textContent='Select the text above and copy it.');return}
+ const key=X&&X.c?'cards':'rings',o=X&&(X.c||X.r);if(!o)return;
+ if('ok' in d)edit(()=>{const i=S[key].findIndex(x=>x.id===o.id);if(i<0)S[key].push(o);else S[key][i]=o});
+ else if('dup' in d)edit(()=>S.cards.push({...copy(o),id:uid(),must:false}));
+ else if('del' in d)edit(()=>S[key]=S[key].filter(x=>x.id!==o.id));else return;
+ dlg.close()});
+document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||dlg.contains(b))return;const d=b.dataset;
+ if(d.cls){edit(()=>{store.cls=d.cls;use()});renderAll();$('v-plan').querySelector('h2:not(#hello h2)').scrollIntoView({block:'nearest'})}else if(d.got){const c=curPlan().cards.find(x=>x.hyp&&x.slot===d.got);open({c:{id:uid(),slot:c.slot,set:c.set||FLEX[0],mode:'reroll',must:false,skills:c.skills.map(x=>({n:x.n,l:1}))},k:false,isNew:true})}else if(d.k!=null&&!d.card){kSel=+d.k;renderPlan();$('ks').children[kSel].focus()}else if(d.card){const c=copy(cardOf(d.card));open({c,k:!!(d.k||d.k1)||E.known(c)})}else if(d.new)newCard(d.new);else if(d.ring)open({r:copy(S.rings.find(r=>r.id===d.ring))});
+ else if('newring' in d)open({r:{id:uid(),must:false,lines:[0,1,2,3,4].map(()=>({skill:null,locked:false}))},isNew:true});
+ else if(d.opt){sel=+d.opt;render();$('opts').children[sel].focus()}
+ else if(d.set){const p=R.pats.filter(p=>p.pt.length)[d.set];edit(()=>S.req=[0,1].map(i=>p.pt[i]?{set:p.pt[i][0],pieces:p.pt[i][1]}:null));renderAll();$('v-mine').scrollIntoView()}});
+$('skills').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const n=e.target.closest('.sk').dataset.s,v=e.target.value;edit(()=>{const g=S.goals[n]=S.goals[n]||{};if(v==='')delete g[f];else g[f]=f==='base'?Math.max(0,Math.min(20,Math.round(+v)||0)):+v});if(f==='base'&&v!=='')e.target.value=S.goals[n].base});
+$('cls').onchange=e=>{edit(()=>{store.cls=e.target.value;use()});renderAll()};
+for(const q of['baseAll','pbase'])$(q).onchange=e=>{edit(()=>S.baseAll=Math.max(0,Math.min(20,Math.round(+e.target.value)||0)));$('baseAll').value=$('pbase').value=S.baseAll;renderSkills();renderBars(null)};
+$('pclear').onclick=$('clearT').onclick=()=>{edit(()=>Object.values(S.goals).forEach(g=>delete g.target));renderSkills();renderBars(null)};
+[0,1].forEach(i=>$('req'+i).onchange=e=>edit(()=>{const v=e.target.value.split('|');S.req[i]=v[1]?{set:v[1],pieces:+v[0]}:null}));
+$('find').oninput=renderOwn;
+$('undo').onclick=()=>{if(!hist.length)return;store=JSON.parse(hist.pop());use();saved();renderAll();run()};
+$('io').onclick=()=>{X=null;dlg.innerHTML='<h2>Import or copy a setup</h2><p class="top soft">Paste a link from the original optimizer, or a code copied here. Importing replaces everything on this page; Undo brings it back.</p><textarea id="code" aria-label="Setup link or code"></textarea><p id="err" role="status"></p><div class="row"><button class="go" data-imp>Import</button><button data-cp>Copy my setup</button><button data-x>Close</button></div>';dlg.showModal()};
+const adopt=(x,force)=>{if(!x)return;x=mig(copy(x));if(x&&x.by&&D[x.cls]&&(force||x.t>store.t)){store=x;use();hist=[];renderAll();run();note();return true}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>store);const start=d=>{adopt(d);renderAll();run()};
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+(async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;const ref=db.doc('state/main'),s=await ref.get();if(s.metadata?.fromCache)return;cloud=ref;
+ if(s.exists){const x=JSON.parse(s.data().json);synced=true;if(!adopt(x,fresh)&&store.t>x.t)push();fresh=false;note()}else if(store.t>1)push()}catch(e){}})();
+}
+</script></body></html>
